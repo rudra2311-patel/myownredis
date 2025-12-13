@@ -1,224 +1,111 @@
-# Redis Clone - Production-Grade In-Memory Data Store
+# Redis Clone in C++
 
 [![C++20](https://img.shields.io/badge/C++-20-blue.svg)](https://en.cppreference.com/w/cpp/20)
 [![Build](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/rudra2311-patel/myownredis)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A fully functional Redis clone implemented in C++20 with **35+ commands**, **5 data types**, **Pub/Sub messaging**, and **production-ready memory management**.
+A lightweight, production-ready Redis implementation in modern C++20. Features 35+ commands, 5 data types, pub/sub messaging, and intelligent memory management.
 
-## 🚀 Features
+## ✨ Features
 
-### Core Functionality
-- ✅ **5 Data Types**: String, List, Hash, Set, Stream
-- ✅ **35+ Redis Commands**: SET, GET, LPUSH, HSET, SADD, and more
-- ✅ **RESP Protocol**: Wire-compatible with Redis clients
-- ✅ **Multi-threaded**: Thread-per-connection TCP server
-- ✅ **Thread-Safe**: Mutex locks and condition variables
+- **5 Data Types** - String, List, Hash, Set, Stream
+- **35+ Commands** - Full CRUD operations on all data types
+- **Pub/Sub System** - Real-time messaging with wildcard pattern matching
+- **Memory Management** - 8 eviction policies (LRU, LFU, Random, TTL)
+- **Multi-threaded** - Thread-per-connection TCP server on port 6379
+- **RESP Protocol** - Wire-compatible with official Redis clients
 
-### Advanced Features
-- ✅ **Pub/Sub Messaging**: Real-time event broadcasting with pattern matching (`*` and `?` wildcards)
-- ✅ **Memory Management**: LRU/LFU eviction, maxmemory limits, lazy deletion
-- ✅ **Blocking Operations**: BLPOP with FIFO ordering
-- ✅ **Key Expiration**: TTL support with automatic cleanup
-
-## 📊 Quick Stats
-
-| Metric | Value |
-|--------|-------|
-| Commands | 35+ |
-| Data Types | 5 |
-| Eviction Policies | 8 |
-| Lines of Code | 3000+ |
-| Test Scripts | 8 |
-| Architecture Modules | 4 |
-
-## 🏗️ Architecture
-
-```
-src/
-├── core/          # Database logic (db.h, db.cpp)
-├── protocol/      # RESP protocol parser (resp.h, resp.cpp)
-├── server/        # TCP server & command handler
-├── memory/        # Memory management & eviction
-└── main.cpp       # Entry point
-```
-
-## 🔧 Building & Running
-
-### Prerequisites
-- C++20 compiler (GCC 10+ or Clang 10+)
-- CMake 3.20+
-- Linux/Unix environment
+## 🚀 Quick Start
 
 ### Build
 ```bash
 cd build
 cmake ..
 make
+./myredis  # Server starts on port 6379
 ```
 
-### Run Server
+### Test It Out
 ```bash
-./myredis
-# Server starts on port 6379
-```
-
-### Test
-```bash
-# Run comprehensive demo
-../final_demo.sh
-
-# Test pub/sub
-../validate_pubsub.sh
-
-# Test memory management
-../test_memory.sh
-```
-
-## 📖 Command Reference
-
-### String Operations
-```bash
-SET key value [PX milliseconds]
-GET key
-DEL key [key ...]
-EXISTS key
-```
-
-### List Operations
-```bash
-LPUSH key element [element ...]
-RPUSH key element [element ...]
-LPOP key [count]
-LRANGE key start stop
-LLEN key
-BLPOP key timeout  # Blocking pop
-```
-
-### Hash Operations
-```bash
-HSET key field value
-HGET key field
-HGETALL key
-HDEL key field [field ...]
-HEXISTS key field
-HLEN key
-```
-
-### Set Operations
-```bash
-SADD key member [member ...]
-SMEMBERS key
-SISMEMBER key member
-SREM key member [member ...]
-SCARD key
-SINTER key [key ...]
-```
-
-### Pub/Sub
-```bash
-PUBLISH channel message
-SUBSCRIBE channel [channel ...]
-UNSUBSCRIBE [channel ...]
-PSUBSCRIBE pattern [pattern ...]  # Wildcards: news.*, h?llo
-PUNSUBSCRIBE [pattern ...]
-```
-
-### Memory Management
-```bash
-MEMORY STATS         # Show memory statistics
-MEMORY USAGE key     # Memory used by key
-CONFIG SET maxmemory 100000
-CONFIG SET maxmemory-policy allkeys-lru
-```
-
-## 🎯 Eviction Policies
-
-- `noeviction` - Return error when memory full
-- `allkeys-lru` - Evict least recently used keys
-- `allkeys-lfu` - Evict least frequently used keys
-- `volatile-lru` - LRU among keys with TTL
-- `volatile-lfu` - LFU among keys with TTL
-- `allkeys-random` - Random eviction
-- `volatile-random` - Random among keys with TTL
-- `volatile-ttl` - Evict keys with nearest TTL
-
-## 💻 Example Usage
-
-```bash
-# Using netcat
-echo -ne '*3\r\n$3\r\nSET\r\n$5\r\nmykey\r\n$7\r\nmyvalue\r\n' | nc localhost 6379
-# Response: +OK
-
-echo -ne '*2\r\n$3\r\nGET\r\n$5\r\nmykey\r\n' | nc localhost 6379
-# Response: $7\r\nmyvalue\r\n
-
-# Or use the demo script
+# Run demo to see all features
 ./final_demo.sh
+
+# Or connect manually
+echo -ne '*3\r\n$3\r\nSET\r\n$3\r\nkey\r\n$5\r\nvalue\r\n' | nc localhost 6379
 ```
+
+## 📖 Supported Commands
+
+**Strings:** `SET`, `GET`, `DEL`, `EXISTS`, `TYPE`, `EXPIRE`, `TTL`
+
+**Lists:** `LPUSH`, `RPUSH`, `LPOP`, `RPOP`, `LRANGE`, `LLEN`, `BLPOP`
+
+**Hashes:** `HSET`, `HGET`, `HGETALL`, `HDEL`, `HEXISTS`, `HLEN`
+
+**Sets:** `SADD`, `SREM`, `SMEMBERS`, `SISMEMBER`, `SCARD`, `SINTER`
+
+**Pub/Sub:** `PUBLISH`, `SUBSCRIBE`, `UNSUBSCRIBE`, `PSUBSCRIBE` (with `*` and `?` wildcards)
+
+**Memory:** `MEMORY STATS`, `MEMORY USAGE`, `CONFIG GET/SET`
+
+## 🧠 Memory Management
+
+Configure memory limits and eviction policies:
+
+```bash
+CONFIG SET maxmemory 100000                # Set 100KB limit
+CONFIG SET maxmemory-policy allkeys-lru    # Use LRU eviction
+MEMORY STATS                               # View statistics
+```
+
+**Available Policies:**
+- `allkeys-lru` / `allkeys-lfu` - Evict across all keys
+- `volatile-lru` / `volatile-lfu` - Evict only keys with TTL
+- `allkeys-random` / `volatile-random` - Random eviction
+- `volatile-ttl` - Evict keys expiring soonest
+- `noeviction` - Return errors when full
+
+## 🏗️ Architecture
+
+Clean modular design with 4 components:
+
+```
+src/
+├── core/          # Database engine (3000+ LOC)
+├── protocol/      # RESP protocol parser  
+├── server/        # TCP server & command routing
+└── memory/        # Memory tracking & eviction
+```
+
+**Tech Stack:** C++20 • CMake • Multi-threading • std::mutex/condition_variable
 
 ## 🧪 Testing
 
-8 comprehensive test scripts included:
-- `final_demo.sh` - Full feature demonstration
-- `validate_pubsub.sh` - Pub/Sub validation (7 tests)
-- `test_memory.sh` - Memory management tests
-- `demo_pubsub.sh` - Interactive pub/sub demo
-- Plus 4 more specialized tests
+Run the included test suites:
 
 ```bash
-# Run all tests
-./final_demo.sh && ./validate_pubsub.sh && ./test_memory.sh
+./final_demo.sh        # Comprehensive feature demo
+./validate_pubsub.sh   # Pub/Sub tests (7 scenarios)
+./test_memory.sh       # Memory management tests
 ```
 
-## 🎓 Technical Highlights
+## 🎯 Technical Highlights
 
-### Concurrency
-- **Multi-threading**: Each client connection runs in separate thread
-- **Thread Safety**: All shared data protected by `std::mutex`
-- **Blocking Operations**: `std::condition_variable` for BLPOP (no busy-waiting)
-- **FIFO Ordering**: Blocked clients served in arrival order
-
-### Memory Management
-- **Tracking**: Per-key memory usage estimation
-- **Eviction**: 8 policies including LRU and LFU
-- **Lazy Deletion**: Background thread for large keys (> 64KB)
-- **Monitoring**: Real-time memory stats and fragmentation ratio
-
-### Pattern Matching
-- **Wildcards**: `*` (any chars) and `?` (single char)
-- **Algorithm**: Backtracking with star position tracking
-- **Use Cases**: `news.*` matches `news.tech`, `news.sports`
-
-## 📚 Documentation
-
-- [PROJECT_COMPLETE.md](PROJECT_COMPLETE.md) - Detailed implementation guide
-- [RESUME_SECTION.txt](RESUME_SECTION.txt) - Resume bullets and interview prep
-- [PUBSUB_IMPLEMENTATION.md](PUBSUB_IMPLEMENTATION.md) - Pub/Sub deep dive
-
-## 🏆 Key Achievements
-
-- ✅ **RESP Protocol Compliant**: Wire-compatible with Redis
-- ✅ **Production-Ready**: Memory limits, eviction, error handling
-- ✅ **Clean Architecture**: 4 modular components
-- ✅ **Comprehensive Testing**: 8 test suites, all passing
-- ✅ **Thread-Safe**: No race conditions, proper synchronization
-- ✅ **Well-Documented**: Code comments, README, guides
-
-## 🤝 Contributing
-
-This is a learning project demonstrating systems programming concepts. Feel free to fork and experiment!
+- **Thread-Safe:** Mutex-protected shared data, no race conditions
+- **Blocking Operations:** BLPOP uses condition variables (no busy-waiting)
+- **Pattern Matching:** Backtracking algorithm for `*` and `?` wildcards
+- **Lazy Deletion:** Background thread deletes large keys (>64KB) asynchronously
+- **Wire Protocol:** Fully RESP-compliant, works with redis-cli
 
 ## 📝 License
 
-MIT License - see LICENSE file for details
+MIT License
 
 ## 👨‍💻 Author
 
-**Rudra Patel**
-- GitHub: [@rudra2311-patel](https://github.com/rudra2311-patel)
-- Project: myownredis
+**Rudra Patel**  
+GitHub: [@rudra2311-patel](https://github.com/rudra2311-patel)
 
 ---
 
-**⭐ Star this repo if you find it helpful!**
+⭐ **Star this repo if you found it interesting!**
